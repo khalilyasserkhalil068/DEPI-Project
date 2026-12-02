@@ -13,7 +13,6 @@ venv/
 .env
 
 # Original raw dataset
-data/raw/*
-!data/raw/EuroSAT_MS.dvc
+data/raw/EuroSAT_MS/
 # VS Code personal settings
 .vscode/
