@@ -1,0 +1,18 @@
+# Python temporary files
+__pycache__/
+*.py[cod]
+
+# Jupyter temporary files
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+
+# Secrets
+.env
+
+# Original raw dataset
+data/raw/EuroSAT_MS/
+# VS Code personal settings
+.vscode/

@@ -1,0 +1,6 @@
+outs:
+- md5: 7e92ddcc05956187acfd6c0413634a25.dir
+  size: 2895588000
+  nfiles: 27000
+  hash: md5
+  path: EuroSAT_MS
