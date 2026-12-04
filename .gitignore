@@ -11,8 +11,34 @@ venv/
 
 # Secrets
 .env
+kaggle.json
+.kaggle/
+kaggle_upload/
 
 # Original raw dataset
 data/raw/EuroSAT_MS/
+data/raw/*.zip
+
+# Generated data and model artifacts
+data/processed/**
+!data/processed/.gitkeep
+models/**
+!models/.gitkeep
+artifacts/**
+
+# Local reports and notebook exports
+reports/figures/**
+!reports/figures/.gitkeep
+!reports/figures/*.png
+reports/tables/**
+!reports/tables/.gitkeep
+!reports/tables/*.csv
+*.html
+
+# Test and tooling caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 # VS Code personal settings
 .vscode/

@@ -1,0 +1,18 @@
+{
+  "project_name": "Sentinel-2 Land-Cover Classification",
+  "task": "image_patch_classification",
+  "dataset": "EuroSAT-MS",
+  "dataset_provider": "kaggle",
+  "kaggle_dataset_id": "osamaharon/eurosat-ms-land-cover",
+  "dataset_root": "data/raw/kaggle/EuroSAT_MS",
+  "image_shape": [13, 64, 64],
+  "image_dtype": "uint16",
+  "bands": ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B8A", "B9", "B10", "B11", "B12"],
+  "classes": ["AnnualCrop", "Forest", "HerbaceousVegetation", "Highway", "Industrial", "Pasture", "PermanentCrop", "Residential", "River", "SeaLake"],
+  "random_seed": 42,
+  "split_ratios": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  }
+}
