@@ -17,6 +17,7 @@ kaggle_upload/
 
 # Original raw dataset
 data/raw/EuroSAT_MS/
+data/raw/kaggle/
 data/raw/*.zip
 
 # Generated data and model artifacts
