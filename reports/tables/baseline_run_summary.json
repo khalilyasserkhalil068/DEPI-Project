@@ -1,0 +1,35 @@
+{
+  "config": {
+    "experiment_name": "baseline_cnn",
+    "seed": 42,
+    "batch_size": 32,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "max_epochs": 50,
+    "patience": 8,
+    "monitor": "validation_loss",
+    "augment": true,
+    "num_workers": 0,
+    "max_batches_per_epoch": null,
+    "model": {
+      "conv_channels": [
+        32,
+        64,
+        128
+      ],
+      "hidden_dim": 128,
+      "dropout": 0.3
+    }
+  },
+  "device": "cpu",
+  "torch_version": "2.15.0+cpu",
+  "python_version": "3.11.9",
+  "training_seconds": 11168.8,
+  "epochs_run": 50,
+  "best": {
+    "validation_loss": 0.06105659648592089,
+    "validation_accuracy": 0.9809876543209877,
+    "epoch": 45
+  },
+  "checkpoint": "models\\baseline_cnn_best.pt"
+}
