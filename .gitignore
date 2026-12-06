@@ -34,6 +34,7 @@ reports/figures/**
 reports/tables/**
 !reports/tables/.gitkeep
 !reports/tables/*.csv
+!reports/tables/phase4_selection_summary.json
 *.html
 
 # Test and tooling caches

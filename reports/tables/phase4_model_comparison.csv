@@ -1,0 +1,4 @@
+experiment,model,augment,seed,batch_size,learning_rate,weight_decay,epochs_run,best_epoch,validation_loss,validation_accuracy,validation_macro_f1,validation_weighted_f1,training_seconds,parameter_count,checkpoint,history
+baseline_no_augmentation,baseline_cnn,False,42,32,0.001,0.0001,37,29,0.07259641575592536,0.977037037037037,0.9759647039624799,0.9770365316807645,1344.4,114378,models\phase4\baseline_no_augmentation_best.pt,reports\tables\phase4_baseline_no_augmentation_history.csv
+baseline_reproduced,baseline_cnn,True,42,32,0.001,0.0001,38,30,0.06639306387415639,0.9772839506172839,0.9758611321531327,0.9772812566650266,1484.8,114378,models\phase4\baseline_reproduced_best.pt,reports\tables\phase4_baseline_reproduced_history.csv
+residual_cnn,residual_cnn,True,42,32,0.001,0.0001,25,17,0.08143173847301506,0.9730864197530864,0.9719905077072587,0.9730738851279399,1795.4,311530,models\phase4\residual_cnn_best.pt,reports\tables\phase4_residual_cnn_history.csv

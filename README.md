@@ -65,11 +65,35 @@ by Git; it contains the source archive and dataset metadata.
 
 ## Current work
 
-- `notebooks/Land_Type_EuroSAT_MS.ipynb` contains dataset exploration and preprocessing.
-- `data/splits/` stores generated split manifests and normalization statistics.
-- Next implementation stages: baseline CNN, model comparison, final evaluation, and inference app.
+- Phases 1–4 provide the EDA, reproducible data pipeline, baseline CNN, and validation-only model comparison.
+- Phase 5 is the next step: select the final checkpoint using validation results, evaluate it once on the held-out test split, and record the metrics and error analysis.
+- Phase 6 builds the inference demo after the Phase 5 checkpoint and its metadata are agreed and shared through the team's artifact storage.
 
 Run notebooks from the repository root so relative data paths resolve consistently.
+
+## Start Phase 5
+
+Before starting, sync `main` after the Phase 3 and Phase 4 pull requests have
+been merged. The required code, configs, and validation reports should be
+available from that branch. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the
+branch and pull request workflow.
+
+Install the dependencies, download the shared Kaggle dataset, and regenerate
+the local splits and training statistics:
+
+```bash
+python -m pip install -r requirements.txt
+python scripts/download_dataset.py
+python scripts/prepare_data.py
+```
+
+The selected Phase 4 experiment is recorded in
+`reports/tables/phase4_selection_summary.json`. Its checkpoint is intentionally
+not stored in Git; obtain it from the team's artifact storage and verify its
+metadata against `configs/project.json` before evaluating. Keep the test split
+out of model selection and report test metrics only for the final selected
+checkpoint. Record the checkpoint source, evaluation command, metrics, and any
+errors in the Phase 5 pull request.
 
 ## Run Stage 1 data audit and EDA
 
@@ -98,3 +122,19 @@ The command writes `train.csv`, `validation.csv`, and `test.csv` under
 `normalization_stats.npz` and a JSON copy of the band order and statistics.
 The dataset loader validates each GeoTIFF against the configured 13 × 64 × 64
 shape and applies flips and 90-degree rotations only when `training=True`.
+
+## Run Phase 4 model comparison
+
+On the dedicated comparison branch, run the fixed validation-only experiments:
+
+```bash
+python scripts/run_phase4_experiments.py
+```
+
+The run compares the reproduced baseline CNN, the same CNN without training
+augmentation, and a 13-band residual CNN. The first run creates a local
+memory-mapped TIFF cache under `data/processed/phase4_cache/`; later runs reuse
+it. The comparison table, per-epoch histories, validation F1 by class, and
+curves are saved under `reports/`. Test data is not loaded by this workflow.
+Model checkpoints are kept under `models/`, which is excluded from Git; share
+the selected checkpoint through the team's artifact storage.
