@@ -1,8 +1,8 @@
 # Contributing
 
-This repository is organized as a sequence of project phases. Each phase should
-be reviewable on its own and merged into `main` before the next dependent phase
-starts.
+This repository is organized as a sequence of project phases. A phase pull
+request is merged only after its prerequisites, and each phase's changes should
+stay independently reviewable.
 
 ## Branches and pull requests
 
@@ -11,11 +11,17 @@ starts.
 - Create each phase branch from the latest `origin/main` after its prerequisites
   have merged. Use names such as `feat/phase-05-final-evaluation` or
   `fix/phase-05-test-metrics`.
-- Open one pull request per phase and target `main`. State the prerequisite
-  phases and link their pull requests when relevant.
-- Merge phases in order. If an older phase is still under review, keep later
-  work in a separate branch and update it from `main` after the prerequisite
-  merges; do not leave earlier phase commits duplicated in a later pull request.
+- If a prerequisite pull request is still open, a dependent branch may start
+  from that phase branch. Target its pull request at the prerequisite branch so
+  the review shows only the dependent phase's changes. Link the prerequisite
+  pull request in the description.
+- After the prerequisite merges into `main`, make sure the dependent branch is
+  based on the new `origin/main`, then retarget its pull request to `main`.
+  Rebase or cherry-pick the dependent phase's commits if the merge method
+  requires it, and verify the pull request diff no longer repeats earlier phase
+  changes. Merge phases in order.
+- When all prerequisites are already in `main`, create the phase branch from
+  `origin/main` and target its pull request at `main`.
 - Keep pull requests focused. Include the reason, the files or outputs changed,
   reproducibility steps, and the evidence reviewers need to check the result.
 - Do not commit raw dataset files, local environments, credentials, or model
