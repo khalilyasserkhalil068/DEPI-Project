@@ -98,3 +98,19 @@ The command writes `train.csv`, `validation.csv`, and `test.csv` under
 `normalization_stats.npz` and a JSON copy of the band order and statistics.
 The dataset loader validates each GeoTIFF against the configured 13 × 64 × 64
 shape and applies flips and 90-degree rotations only when `training=True`.
+
+## Run Phase 4 model comparison
+
+On the dedicated comparison branch, run the fixed validation-only experiments:
+
+```bash
+python scripts/run_phase4_experiments.py
+```
+
+The run compares the reproduced baseline CNN, the same CNN without training
+augmentation, and a 13-band residual CNN. The first run creates a local
+memory-mapped TIFF cache under `data/processed/phase4_cache/`; later runs reuse
+it. The comparison table, per-epoch histories, validation F1 by class, and
+curves are saved under `reports/`. Test data is not loaded by this workflow.
+Model checkpoints are kept under `models/`, which is excluded from Git; share
+the selected checkpoint through the team's artifact storage.

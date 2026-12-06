@@ -1,0 +1,34 @@
+{
+  "seed": 42,
+  "batch_size": 32,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "max_epochs": 50,
+  "patience": 8,
+  "num_workers": 0,
+  "max_batches_per_epoch": null,
+  "experiments": [
+    {
+      "name": "baseline_reproduced",
+      "model": "baseline_cnn",
+      "augment": true,
+      "conv_channels": [32, 64, 128],
+      "hidden_dim": 128,
+      "dropout": 0.3
+    },
+    {
+      "name": "baseline_no_augmentation",
+      "model": "baseline_cnn",
+      "augment": false,
+      "conv_channels": [32, 64, 128],
+      "hidden_dim": 128,
+      "dropout": 0.3
+    },
+    {
+      "name": "residual_cnn",
+      "model": "residual_cnn",
+      "augment": true,
+      "dropout": 0.3
+    }
+  ]
+}

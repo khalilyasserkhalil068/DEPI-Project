@@ -199,6 +199,15 @@
 - لا تستخدم مجموعة Test في اختيار النموذج أو ضبط hyperparameters.
 - توجد نتيجة ومقاييس موثقة لكل تجربة، ويمكن تكرار التجربة من إعداداتها.
 
+**نتيجة تنفيذ المرحلة 4**
+
+- نُفذت ثلاث تجارب على Train وValidation بنفس البذرة 42 وحجم دفعة 32 وAdamW ومعدل تعلم `1e-3` وweight decay `1e-4`: إعادة baseline مع augmentation، baseline دون augmentation، وResidual CNN متعدد النطاقات.
+- استُخدم Early Stopping على Validation loss، واختيرت التجربة النهائية حسب Validation macro-F1، ثم Validation loss عند التعادل. لم تُقرأ مجموعة Test أو تستخدم في الاختيار.
+- النتائج: baseline مع augmentation حقق Accuracy = 97.73% وmacro-F1 = 97.586%؛ baseline دون augmentation حقق Accuracy = 97.70% وmacro-F1 = 97.596%؛ Residual CNN حقق Accuracy = 97.31% وmacro-F1 = 97.199%.
+- الفارق في macro-F1 بين baseline دون augmentation وbaseline الأصلي نحو 0.01 نقطة مئوية فقط؛ النتيجتان متقاربتان عمليًا، بينما baseline الأصلي سجل validation loss أقل. الاختيار المسجل حسب المقياس الأساسي هو baseline دون augmentation.
+- حُفظ جدول المقارنة وسجل كل epoch ورسوم المنحنيات وF1 لكل فئة في `reports/tables/` و`reports/figures/`. حُفظ أفضل checkpoint في `models/phase4_best_model.pt`، وجميع checkpoints الفردية ضمن `models/phase4/`؛ هذه الملفات مستثناة من Git وتحتاج مشاركة عبر مساحة artifacts.
+- الحالة: اكتملت تجارب المقارنة على Validation. لا تنتقل النتيجة إلى Test إلا في المرحلة 5 بعد تثبيت اختيار النموذج.
+
 ---
 
 ### المرحلة 5: التقييم النهائي وتحليل الأخطاء
