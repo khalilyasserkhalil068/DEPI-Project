@@ -10,7 +10,9 @@ data/
   processed/            Generated preprocessing outputs
   splits/               Train, validation, and test manifests
   samples/              Small example inputs for inference
+docs/                   Phase-specific implementation guides
 notebooks/              Exploratory analysis and experiments
+scripts/                Reproducible commands and acceptance checks
 src/landcover/
   config.py             Shared project paths
   data/                 Loading, validation, and preprocessing
@@ -20,7 +22,6 @@ src/landcover/
   api/                  Web API and application integration
 models/                 Saved model checkpoints (not committed)
 reports/                Reports, figures, and tables
-tests/                  Automated checks
 ```
 
 ## Setup
@@ -70,6 +71,7 @@ by Git; it contains the source archive and dataset metadata.
 - Phase 6 builds the inference demo after the Phase 5 checkpoint and its metadata are agreed and shared through the team's artifact storage.
 
 Run notebooks from the repository root so relative data paths resolve consistently.
+The detailed Phase 3 model and training instructions are in [`docs/phase3-baseline-guide.md`](docs/phase3-baseline-guide.md).
 
 ## Start Phase 5
 
@@ -88,12 +90,13 @@ python scripts/prepare_data.py
 ```
 
 The selected Phase 4 experiment is recorded in
-`reports/tables/phase4_selection_summary.json`. Its checkpoint is intentionally
-not stored in Git; obtain it from the team's artifact storage and verify its
-metadata against `configs/project.json` before evaluating. Keep the test split
-out of model selection and report test metrics only for the final selected
-checkpoint. Record the checkpoint source, evaluation command, metrics, and any
-errors in the Phase 5 pull request.
+`reports/tables/phase4_selection_summary.json`. Its checkpoint is
+`models/phase4_best_model.pt` and is intentionally not stored in Git. Ensure it
+is present locally; retrieve it from the team's artifact storage on a new
+checkout. Verify its metadata against `configs/project.json` before evaluating.
+Keep the test split out of model selection and report test metrics only for the
+final selected checkpoint. Record the checkpoint source, evaluation command,
+metrics, and any errors in the Phase 5 pull request.
 
 ## Run Stage 1 data audit and EDA
 
