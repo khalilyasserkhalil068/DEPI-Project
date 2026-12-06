@@ -10,7 +10,7 @@
 - يوجد Notebook للاستكشاف وتجهيز البيانات في `notebooks/Land_Type_EuroSAT_MS.ipynb`.
 - يوجد تقرير EDA في `reports/EuroSAT_MS_EDA_Summary_Report.pdf`.
 - نُقلت ملفات التقسيم إلى `data/splits/`، لكن المسارات داخلها تشير إلى Google Drive؛ يجب إعادة توليدها على بيئة الفريق.
-- تم تجهيز هيكل `src/landcover/` ومجلدات التقارير والنماذج والاختبارات. بناء النموذج والتدريب والتطبيق لم يكتمل بعد.
+- تم تجهيز هيكل `src/landcover/` وبُني النموذج الأساسي ودُرّب وقورن بنماذج أخرى على Validation (المرحلتان 3 و4)، وتم التقييم النهائي على Test (المرحلة 5). بناء واجهة التنبؤ (المرحلة 6) والدمج والتقرير النهائي (المرحلة 7) لم يكتملا بعد.
 
 ## قرارات المرحلة 0
 
@@ -173,6 +173,18 @@
 - تتناقص قيمة loss على مجموعة صغيرة عند اختبار قدرة النموذج على التعلم.
 - يمكن حفظ checkpoint ثم تحميله وإعادة التنبؤ بالعينة نفسها.
 
+**نتيجة تنفيذ المرحلة 3**
+
+- أضيف `src/landcover/models/cnn.py` (CNN من 3 كتل convolution بقنوات 32/64/128 مع BatchNorm وReLU وMaxPool، ثم global average pooling وطبقة كاملة الاتصال 128 وDropout 0.3، وتخرج 10 logits)، وعدد القنوات والفئات يُقرآن من `configs/project.json`.
+- أضيف `src/landcover/models/training.py` (حلقة التدريب والتحقق، loss موزون بعدد العينات، Early Stopping، حفظ واستعادة checkpoint)، و`scripts/train_baseline.py` كنقطة تشغيل، و`configs/training.json` للإعدادات.
+- الإعدادات: AdamW، learning rate = 1e-3، batch size = 32، حد أقصى 50 epoch، بذرة 42، augmentation على Train فقط. القيم التي لم يحددها الدليل واخترناها: weight_decay = 1e-4، patience = 8، المراقبة على validation_loss، num_workers = 0.
+- النتيجة (Validation فقط): أفضل epoch = 45، validation loss = 0.0611، validation accuracy = 98.10%. لم يتفعل Early Stopping وأكمل التدريب 50 epoch. زمن التدريب 186 دقيقة على CPU (torch 2.15.0+cpu).
+- انحراف عن الإعداد الموثق: نُفذت المرحلة على Python 3.11.9 بدل 3.13.9.
+- حُفظ checkpoint في `models/baseline_cnn_best.pt` (مستثنى من Git ويُشارك عبر مساحة artifacts المتفق عليها)، وسجل epochs في `reports/tables/baseline_training_history.csv`، وملخص التشغيل في `reports/tables/baseline_run_summary.json`، والمنحنيات في `reports/figures/baseline_training_curves.png`.
+- تحققت اختبارات القبول بالسكربت `scripts/check_phase3.py` (7/7): شكل logits، حفظ وتحميل checkpoint بتنبؤ مطابق، مطابقة ترتيب الفئات وإحصائيات التطبيع، وتناقص loss على مجموعة صغيرة. لم تُستخدم بيانات Test.
+- ملاحظة للمرحلة 4: أفضل epoch كان قرب نهاية التدريب، فقد يفيد زيادة عدد epochs أو learning rate scheduler.
+- الحالة: اكتملت المرحلة الثالثة.
+
 ---
 
 ### المرحلة 4: مقارنة النماذج وتحسينها
@@ -232,6 +244,16 @@
 - يحسب التقرير metrics من تنبؤات Test نفسها، وتطابق أعداد Confusion Matrix عدد عينات Test.
 - ترتيب الفئات في التقرير يطابق ترتيب الفئات المسجل مع النموذج.
 - لا توجد بيانات Test مستخدمة أثناء التدريب أو اختيار الإعدادات.
+
+**نتيجة تنفيذ المرحلة 5**
+
+- قُيّم نموذج المرحلة 4 المختار (`baseline_no_augmentation`، أفضل epoch = 29) مرة واحدة على Test (4,050 عينة) عبر `scripts/evaluate_phase5.py`، بعد فحص `--check-only` لمطابقة الـ checkpoint لسجل الاختيار وترتيب الفئات والنطاقات وإحصائيات التطبيع.
+- النتيجة: Accuracy = 0.9753، Macro-F1 = 0.9741، Weighted-F1 = 0.9753، بعدد أخطاء 100. الأضعف حسب F1: Highway (0.9484) وPermanentCrop (0.9597) وPasture (0.9604)، وأكبر التباس: PermanentCrop ← AnnualCrop (11).
+- بصمة الـ checkpoint SHA-256: `0bcca01d41645384d66b95e5ffdf67360ebf3dcdb6646ae2e7e5692c607dfee1`، وبصمة قائمة عينات Test (مستقلة عن المسار): `87c7b5cf80f56bf589f5d2cb5087085301d87156d6f3c4a7ed5342310a2dfa77`.
+- التقرير والتفاصيل: `reports/phase5_final_evaluation.md` وملفات `phase5_*` في `reports/tables/` و`reports/figures/`.
+- القيود: النتيجة على EuroSAT-MS فقط ولا تثبت التعميم على صور مصر، وتشغيل واحد وبذرة واحدة، وتفسير أنماط الأخطاء غير مُختبر (لا فحص بصري ولا Grad-CAM).
+- انحراف عن الإعداد الموثق: نُفذت المرحلة على Python 3.11.9 بدل 3.13.9.
+- الحالة: اكتمل التقييم النهائي على Test.
 
 ---
 
@@ -311,15 +333,3 @@
 - إنتاج خريطة تصنيف لكل بكسل؛ يتطلب ذلك بيانات segmentation معنونة ونموذجًا مثل U-Net.
 - تعميم النموذج على مصر أو استخدام صور زمنية متعددة؛ يتطلب بيانات إضافية وتجربة مستقلة لقياس التعميم.
 - مراقبة drift وإعادة التدريب التلقائي؛ يمكن إضافتهما بعد اكتمال نموذج أولي وواجهة مستقرة.
-
-**نتيجة تنفيذ المرحلة 3**
-
-- أضيف `src/landcover/models/cnn.py` (CNN من 3 كتل convolution بقنوات 32/64/128 مع BatchNorm وReLU وMaxPool، ثم global average pooling وطبقة كاملة الاتصال 128 وDropout 0.3، وتخرج 10 logits)، وعدد القنوات والفئات يُقرآن من `configs/project.json`.
-- أضيف `src/landcover/models/training.py` (حلقة التدريب والتحقق، loss موزون بعدد العينات، Early Stopping، حفظ واستعادة checkpoint)، و`scripts/train_baseline.py` كنقطة تشغيل، و`configs/training.json` للإعدادات.
-- الإعدادات: AdamW، learning rate = 1e-3، batch size = 32، حد أقصى 50 epoch، بذرة 42، augmentation على Train فقط. القيم التي لم يحددها الدليل واخترناها: weight_decay = 1e-4، patience = 8، المراقبة على validation_loss، num_workers = 0.
-- النتيجة (Validation فقط): أفضل epoch = 45، validation loss = 0.0611، validation accuracy = 98.10%. لم يتفعل Early Stopping وأكمل التدريب 50 epoch. زمن التدريب 186 دقيقة على CPU (torch 2.15.0+cpu).
-- انحراف عن الإعداد الموثق: نُفذت المرحلة على Python 3.11.9 بدل 3.13.9.
-- حُفظ checkpoint في `models/baseline_cnn_best.pt` (مستثنى من Git ويُشارك عبر مساحة artifacts المتفق عليها)، وسجل epochs في `reports/tables/baseline_training_history.csv`، وملخص التشغيل في `reports/tables/baseline_run_summary.json`، والمنحنيات في `reports/figures/baseline_training_curves.png`.
-- تحققت اختبارات القبول بالسكربت `scripts/check_phase3.py` (7/7): شكل logits، حفظ وتحميل checkpoint بتنبؤ مطابق، مطابقة ترتيب الفئات وإحصائيات التطبيع، وتناقص loss على مجموعة صغيرة. لم تُستخدم بيانات Test.
-- ملاحظة للمرحلة 4: أفضل epoch كان قرب نهاية التدريب، فقد يفيد زيادة عدد epochs أو learning rate scheduler.
-- الحالة: اكتملت المرحلة الثالثة.
