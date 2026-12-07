@@ -10,5 +10,9 @@ torchvision
 jupyter
 ipykernel
 Pillow
-Flask
+fastapi
+uvicorn
+python-multipart
+httpx
+pytest
 kaggle

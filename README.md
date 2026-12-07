@@ -1,140 +1,138 @@
 # Sentinel-2 Land-Cover Classification
 
-Multispectral land-cover classification using the EuroSAT-MS dataset.
+Multispectral land-cover classification on **EuroSAT-MS** (13-band, 64×64 Sentinel-2 GeoTIFF patches across 10 land-cover classes), built as a full reproducible end-to-end machine learning project (DEPI).
+
+## Project status & key results
+
+All planned phases (Phases 0–7) are implemented:
+
+- **Dataset & EDA (Phases 0–1):** 27,000 Sentinel-2 13-band GeoTIFF patches audited (zero unreadable files, zero NaN/Inf, zero exact duplicates). Stratified 70/15/15 split (`seed=42`): **18,900** train, **4,050** validation, **4,050** test.
+- **Data Pipeline (Phase 2):** Reproducible stratified CSV manifests, train-only per-band normalization (`data/splits/normalization_stats.npz`), and training-only geometric augmentations (`src/landcover/data/pipeline.py`).
+- **Baseline & Model Comparison (Phases 3–4):** Compared 13-band `BaselineCNN` (with/without augmentation) and 13-band `ResidualCNN` on validation only. Selected **`baseline_no_augmentation`** (114,378 parameters, best epoch 29, validation macro-F1 = **0.9760**).
+- **Final Held-Out Test Evaluation (Phase 5):** Evaluated once on the 4,050 held-out test images (`reports/phase5_final_evaluation.md`):
+  - **Accuracy:** `97.53%` (3,950 / 4,050 correct; 100 errors)
+  - **Macro-F1:** `0.9741` | **Weighted-F1:** `0.9753`
+- **Inference Pipeline & Web Demo (Phase 6):** Unified inference loader (`src/landcover/inference/`), FastAPI REST API + clean light-mode landing-page web UI (`src/landcover/api/`) focused on uploading 13-band GeoTIFF patches for instant classification with RGB preview and confidence scores, synthetic 13-band GeoTIFF samples (`data/samples/`), and automated pytest suite (`tests/`).
+- **Final Integration & Deliverables (Phase 7):** Final project report (`reports/final_project_report.md`) and presentation deck (`reports/DEPI_LandCover_Presentation.pptx`).
 
 ## Project layout
 
 ```text
+configs/                Shared project, training, and Phase 4 experiment configs
 data/
-  raw/kaggle/EuroSAT_MS/ Kaggle dataset download location
-  processed/            Generated preprocessing outputs
-  splits/               Train, validation, and test manifests
-  samples/              Small example inputs for inference
-notebooks/              Exploratory analysis and experiments
+  raw/kaggle/EuroSAT_MS/ Kaggle dataset download location (excluded from Git)
+  processed/            Generated preprocessing caches (excluded from Git)
+  splits/               Train, validation, and test manifests + train-only stats
+  samples/              Small 13-band GeoTIFF samples for inference & demo
+notebooks/              Exploratory analysis notebook
+scripts/                CLI entrypoints (EDA, data prep, training, eval, API, samples)
 src/landcover/
   config.py             Shared project paths
   data/                 Loading, validation, and preprocessing
-  models/               Model definitions and training
-  evaluation/           Metrics and evaluation reports
-  inference/            Prediction pipeline
-  api/                  Web API and application integration
-models/                 Saved model checkpoints (not committed)
-reports/                Reports, figures, and tables
-tests/                  Automated checks
+  models/               BaselineCNN, ResidualCNN, training, and Phase 4 experiments
+  inference/            Unified checkpoint loader, GeoTIFF validation, RGB preview & prediction
+  api/                  FastAPI service and embedded interactive web UI
+models/                 Saved model checkpoints (excluded from Git)
+reports/                EDA, Phase 5 evaluation, final report, presentation, figures & tables
+tests/                  Automated pytest suite (inference & FastAPI integration)
 ```
 
 ## Setup
 
-Use Python 3.13.9 for the current team setup. From the project root:
+Use **Python 3.11–3.13** (64-bit). From the repository root:
 
 ```bash
 python -m venv .venv
-# Windows: .venv\Scripts\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+# macOS/Linux:        source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-The project uses a Kaggle Dataset as its shared source; dataset files are managed
-outside Git. The Kaggle Dataset should preserve the `EuroSAT_MS/<class>/...` folder
-structure from the source archive. The configured dataset ID is
-`osamaharon/eurosat-ms-land-cover`. The shared task, class order, band order, image dimensions, and
-split seed are also recorded in that file. The initial scope is 13-band, 64×64
-image-patch classification across the 10 EuroSAT-MS classes.
+## Run the Inference API & Web Demo (Phase 6)
 
-Authenticate each developer's Kaggle CLI account using `kaggle auth login`, then
-download the data from the project root:
+### 1. Place the trained checkpoint
+
+Model checkpoints (`.pt`) are excluded from Git. Obtain the selected Phase 4/5 checkpoint from the team's shared artifact storage and place it at:
+
+```text
+models/phase4/baseline_no_augmentation_best.pt
+```
+
+*(Expected SHA-256 from Phase 5: `0bcca01d41645384d66b95e5ffdf67360ebf3dcdb6646ae2e7e5692c607dfee1`.)*
+
+If you want to smoke-test the web UI without the trained weights, you can generate synthetic 13-band GeoTIFF samples and an untrained local demo checkpoint:
+
+```bash
+python scripts/generate_samples.py --with-demo-checkpoint
+```
+
+### 2. Start the FastAPI server
+
+```bash
+python scripts/run_api.py
+# Or specify a custom checkpoint path:
+python scripts/run_api.py --checkpoint models/phase4/baseline_no_augmentation_best.pt --port 8000
+```
+
+Then open:
+
+- **Web Demo UI:** `http://127.0.0.1:8000/`
+- **Interactive API Docs (Swagger):** `http://127.0.0.1:8000/docs`
+- **Health & Metadata:** `http://127.0.0.1:8000/health` and `http://127.0.0.1:8000/metadata`
+
+### 3. Example `curl` request
+
+```bash
+curl -X POST "http://127.0.0.1:8000/predict?include_preview=false" \
+  -F "file=@data/samples/sample_forest.tif"
+```
+
+## Run Automated Tests
+
+```bash
+pytest -v
+```
+
+This verifies GeoTIFF validation (unsupported extension, wrong band count, wrong dimensions, NaN/Inf values), missing-checkpoint handling, RGB preview rendering, and exact parity between direct `LandCoverPredictor` calls and `POST /predict`.
+
+## Reproducing Data, Training & Evaluation
+
+### Dataset download (Kaggle)
+
+The shared dataset ID in `configs/project.json` is `osamaharon/eurosat-ms-land-cover`. Authenticate with `kaggle auth login` (never commit credentials), then run:
 
 ```bash
 python scripts/download_dataset.py
 ```
 
-Alternatively, set `KAGGLE_DATASET_ID=owner/dataset-slug` in the environment. Never
-commit Kaggle credentials or API tokens. Legacy DVC metadata is still present in the
-repository but is not used by the current data workflow; Kaggle is the active source.
+*(Legacy DVC metadata remains in the repository for history only; Kaggle is the active source.)*
 
-To publish the source archive as a private Kaggle Dataset, set the final dataset ID
-in `configs/project.json` and run:
+### Pipeline commands
 
 ```bash
-python scripts/upload_dataset.py
-```
-
-Kaggle keeps new datasets private by default. The upload package is local and ignored
-by Git; it contains the source archive and dataset metadata.
-
-## Current work
-
-- Phases 1–4 provide the EDA, reproducible data pipeline, baseline CNN, and validation-only model comparison.
-- Phase 5 is the next step: select the final checkpoint using validation results, evaluate it once on the held-out test split, and record the metrics and error analysis.
-- Phase 6 builds the inference demo after the Phase 5 checkpoint and its metadata are agreed and shared through the team's artifact storage.
-
-Run notebooks from the repository root so relative data paths resolve consistently.
-
-## Start Phase 5
-
-Before starting, sync `main` after the Phase 3 and Phase 4 pull requests have
-been merged. The required code, configs, and validation reports should be
-available from that branch. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the
-branch and pull request workflow.
-
-Install the dependencies, download the shared Kaggle dataset, and regenerate
-the local splits and training statistics:
-
-```bash
-python -m pip install -r requirements.txt
-python scripts/download_dataset.py
-python scripts/prepare_data.py
-```
-
-The selected Phase 4 experiment is recorded in
-`reports/tables/phase4_selection_summary.json`. Its checkpoint is intentionally
-not stored in Git; obtain it from the team's artifact storage and verify its
-metadata against `configs/project.json` before evaluating. Keep the test split
-out of model selection and report test metrics only for the final selected
-checkpoint. Record the checkpoint source, evaluation command, metrics, and any
-errors in the Phase 5 pull request.
-
-## Run Stage 1 data audit and EDA
-
-From the project root, scan every TIFF for readability, shape, data type,
-finite values, and duplicate pixel content, then regenerate the class tables,
-sample visualizations, and Markdown summary:
-
-```bash
+# Phase 1: Data audit and EDA
 python scripts/run_stage1_eda.py
-```
 
-Outputs are written under `reports/tables/`, `reports/figures/`, and
-`reports/EuroSAT_MS_EDA_Summary_Report.md`.
-
-## Prepare the data pipeline
-
-From the project root, generate reproducible stratified manifests and
-training-only per-band normalization statistics:
-
-```bash
+# Phase 2: Stratified manifests and train-only normalization stats
 python scripts/prepare_data.py
-```
 
-The command writes `train.csv`, `validation.csv`, and `test.csv` under
-`data/splits/`, using project-relative image paths. It also writes
-`normalization_stats.npz` and a JSON copy of the band order and statistics.
-The dataset loader validates each GeoTIFF against the configured 13 × 64 × 64
-shape and applies flips and 90-degree rotations only when `training=True`.
+# Phase 3: Baseline CNN training + acceptance checks
+python scripts/train_baseline.py
+python scripts/check_phase3.py
 
-## Run Phase 4 model comparison
-
-On the dedicated comparison branch, run the fixed validation-only experiments:
-
-```bash
+# Phase 4: Validation-only model comparison (never touches Test)
 python scripts/run_phase4_experiments.py
+
+# Phase 5: Final one-time Test evaluation (requires selected checkpoint)
+python scripts/evaluate_phase5.py --check-only
+python scripts/evaluate_phase5.py
 ```
 
-The run compares the reproduced baseline CNN, the same CNN without training
-augmentation, and a 13-band residual CNN. The first run creates a local
-memory-mapped TIFF cache under `data/processed/phase4_cache/`; later runs reuse
-it. The comparison table, per-epoch histories, validation F1 by class, and
-curves are saved under `reports/`. Test data is not loaded by this workflow.
-Model checkpoints are kept under `models/`, which is excluded from Git; share
-the selected checkpoint through the team's artifact storage.
+## Reports & Deliverables
+
+- **EDA Summary:** [`reports/EuroSAT_MS_EDA_Summary_Report.md`](reports/EuroSAT_MS_EDA_Summary_Report.md)
+- **Phase 5 Final Evaluation:** [`reports/phase5_final_evaluation.md`](reports/phase5_final_evaluation.md)
+- **Final Project Report:** [`reports/final_project_report.md`](reports/final_project_report.md)
+- **Presentation Deck:** [`reports/DEPI_LandCover_Presentation.pptx`](reports/DEPI_LandCover_Presentation.pptx)
+- **Execution Plan:** [`PROJECT_PLAN.md`](PROJECT_PLAN.md)
