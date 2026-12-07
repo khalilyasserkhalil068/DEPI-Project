@@ -1,0 +1,11 @@
+true\predicted,AnnualCrop,Forest,HerbaceousVegetation,Highway,Industrial,Pasture,PermanentCrop,Residential,River,SeaLake
+AnnualCrop,441,0,1,2,0,0,6,0,0,0
+Forest,0,449,1,0,0,0,0,0,0,0
+HerbaceousVegetation,5,1,438,0,0,2,3,1,0,0
+Highway,3,0,2,349,7,6,3,3,2,0
+Industrial,0,0,0,3,372,0,0,0,0,0
+Pasture,3,1,4,0,0,291,0,0,1,0
+PermanentCrop,11,0,2,1,0,3,357,0,1,0
+Residential,0,0,0,0,4,0,0,446,0,0
+River,1,2,5,6,0,4,0,0,357,0
+SeaLake,0,0,0,0,0,0,0,0,0,450
