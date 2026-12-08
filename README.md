@@ -49,36 +49,9 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## Deploy Online (Public Web Link)
+## Run the Inference API & Web Demo (Phase 6)
 
-The compact verified Phase 4/5 checkpoint (`models/phase4/baseline_no_augmentation_best.pt`, **460 KB**, SHA-256 `0bcca01d41645384d66b95e5ffdf67360ebf3dcdb6646ae2e7e5692c607dfee1`) is included in this repository alongside a lightweight CPU-only `Dockerfile` (`requirements-deploy.txt`) and `render.yaml` so you can deploy a live public URL in minutes:
-
-### Option A — Deploy on Render (Free Web Service)
-
-1. Go to [render.com](https://render.com) → **New +** → **Blueprint** (or **Web Service**).
-2. Connect this GitHub repository (`khalilyasserkhalil068/DEPI-Project`) on branch `main`.
-3. Render automatically detects `render.yaml` and `Dockerfile`, installs CPU-only inference dependencies, and exposes your public HTTPS URL (with `/health` checks enabled).
-
-### Option B — Deploy on Hugging Face Spaces (Docker, Free 16 GB RAM)
-
-1. Go to [huggingface.co/new-space](https://huggingface.co/new-space), choose **Docker** → **Blank** template.
-2. Push this repository to the Space remote (port `7860` is pre-configured in `Dockerfile`):
-   ```bash
-   git remote add hf https://huggingface.co/spaces/<your-username>/<space-name>
-   git push hf main
-   ```
-
-### Option C — Run via Docker
-
-```bash
-docker build -t sentinel2-landcover .
-docker run -p 7860:7860 sentinel2-landcover
-# Open http://127.0.0.1:7860/
-```
-
-## Run the Inference API & Web Demo Locally (Phase 6)
-
-The verified trained checkpoint is already bundled at `models/phase4/baseline_no_augmentation_best.pt`. Start the FastAPI server from the project root:
+The verified Phase 4/5 checkpoint (`models/phase4/baseline_no_augmentation_best.pt`, 460 KB, SHA-256 `0bcca01d41645384d66b95e5ffdf67360ebf3dcdb6646ae2e7e5692c607dfee1`) is already included in the repository. Start the FastAPI server from the project root:
 
 ```bash
 python scripts/run_api.py
