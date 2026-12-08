@@ -25,6 +25,8 @@ data/processed/**
 !data/processed/.gitkeep
 models/**
 !models/.gitkeep
+!models/phase4/
+!models/phase4/baseline_no_augmentation_best.pt
 artifacts/**
 
 # Local reports and notebook exports

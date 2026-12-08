@@ -9,8 +9,7 @@ from typing import Any
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import HTMLResponse
 
-from ..config import SAMPLES_DIR, TABLES_DIR
-from ..data.pipeline import load_project_config
+from ..config import SAMPLES_DIR, TABLES_DIR, load_project_config
 from ..inference import (
     SENTINEL2_BAND_INFO,
     CheckpointNotFoundError,
