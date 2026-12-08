@@ -5,7 +5,7 @@ from dataclasses import asdict, dataclass
 import torch
 from torch import nn
 
-from ..data.pipeline import load_project_config
+from ..config import load_project_config
 
 
 @dataclass

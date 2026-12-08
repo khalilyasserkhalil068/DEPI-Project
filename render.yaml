@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: sentinel2-landcover-classifier
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "10000"

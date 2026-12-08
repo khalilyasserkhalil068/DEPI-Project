@@ -1,7 +1,9 @@
+import json
 from pathlib import Path
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+CONFIG_PATH = PROJECT_ROOT / "configs" / "project.json"
 KAGGLE_DATA_DIR = PROJECT_ROOT / "data" / "raw" / "kaggle" / "EuroSAT_MS"
 LOCAL_DATA_DIR = PROJECT_ROOT / "data" / "raw" / "EuroSAT_MS" / "EuroSAT_MS"
 DATA_DIR = KAGGLE_DATA_DIR if KAGGLE_DATA_DIR.is_dir() else LOCAL_DATA_DIR
@@ -16,6 +18,10 @@ TABLES_DIR = REPORTS_DIR / "tables"
 MODELS_DIR = PROJECT_ROOT / "models"
 SAMPLES_DIR = PROJECT_ROOT / "data" / "samples"
 DATASET_ZIP = None
+
+
+def load_project_config():
+    return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
 
 
 def create_project_directories():

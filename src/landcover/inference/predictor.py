@@ -18,8 +18,7 @@ from rasterio.errors import RasterioIOError
 from rasterio.io import MemoryFile
 import torch
 
-from ..config import MODELS_DIR, PROJECT_ROOT, SPLIT_DIR, TABLES_DIR
-from ..data.pipeline import load_project_config
+from ..config import MODELS_DIR, PROJECT_ROOT, SPLIT_DIR, TABLES_DIR, load_project_config
 from ..models.cnn import BaselineCNN, CNNConfig
 from ..models.residual_cnn import build_residual_model
 

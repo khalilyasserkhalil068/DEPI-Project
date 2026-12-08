@@ -10,15 +10,10 @@ import torch
 from sklearn.model_selection import train_test_split
 from torch.utils.data import Dataset
 
-from ..config import DATA_DIR, PROJECT_ROOT, SPLIT_DIR
+from ..config import CONFIG_PATH, DATA_DIR, PROJECT_ROOT, SPLIT_DIR, load_project_config
 
 
-CONFIG_PATH = PROJECT_ROOT / "configs" / "project.json"
 MANIFEST_COLUMNS = ("Image_Path", "Label")
-
-
-def load_project_config():
-    return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
 
 
 def _relative_path(path):
