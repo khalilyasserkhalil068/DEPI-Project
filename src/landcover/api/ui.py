@@ -74,7 +74,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
       padding: 0 1.5rem;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 1rem;
     }
     .brand {
@@ -96,26 +96,6 @@ INDEX_HTML = r"""<!DOCTYPE html>
       display: grid;
       place-items: center;
     }
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--ink-secondary);
-      padding: 0.34rem 0.78rem;
-      border-radius: 999px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--hairline);
-    }
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #9ca3af;
-    }
-    .status-dot.ok { background: var(--success); }
-    .status-dot.err { background: var(--danger); }
 
     /* Centered Landing Page Hero + Main Tool Card */
     main {
@@ -504,10 +484,6 @@ INDEX_HTML = r"""<!DOCTYPE html>
         </span>
         <span>Sentinel-2 Land-Cover Classification</span>
       </a>
-      <div class="status-badge" id="statusBadge">
-        <span class="status-dot" id="statusDot"></span>
-        <span id="statusText">Checking model...</span>
-      </div>
     </div>
   </header>
 
@@ -714,14 +690,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
         const health = await healthResp.json();
         const meta = await metaResp.json();
 
-        const dot = $("statusDot");
-        const text = $("statusText");
-        if (health.model_loaded) {
-          dot.classList.add("ok");
-          text.textContent = "Model ready";
-        } else {
-          dot.classList.add("err");
-          text.textContent = "Model not loaded";
+        if (!health.model_loaded) {
           showAlert(health.error || "Model checkpoint not found. Place baseline_no_augmentation_best.pt in models/phase4/.", "warn");
         }
 
@@ -743,8 +712,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
           });
         }
       } catch (err) {
-        $("statusDot").classList.add("err");
-        $("statusText").textContent = "Offline";
+        showAlert("Could not reach the classification service.", "error");
       }
     }
 
