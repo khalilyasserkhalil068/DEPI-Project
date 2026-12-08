@@ -115,7 +115,6 @@ INDEX_HTML = r"""<!DOCTYPE html>
       background: #9ca3af;
     }
     .status-dot.ok { background: var(--success); }
-    .status-dot.demo { background: #d97706; }
     .status-dot.err { background: var(--danger); }
 
     /* Centered Landing Page Hero + Main Tool Card */
@@ -718,14 +717,8 @@ INDEX_HTML = r"""<!DOCTYPE html>
         const dot = $("statusDot");
         const text = $("statusText");
         if (health.model_loaded) {
-          const exp = health.model_info?.experiment || "";
-          if (exp.includes("demo_untrained")) {
-            dot.classList.add("demo");
-            text.textContent = "Demo mode";
-          } else {
-            dot.classList.add("ok");
-            text.textContent = "Model ready";
-          }
+          dot.classList.add("ok");
+          text.textContent = "Model ready";
         } else {
           dot.classList.add("err");
           text.textContent = "Model not loaded";
