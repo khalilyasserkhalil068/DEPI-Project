@@ -282,10 +282,11 @@
 
 **نتيجة تنفيذ المرحلة 6**
 
-- أُنشئ خط التنبؤ الموحد في `src/landcover/inference/predictor.py` لتحميل الـ checkpoint وإحصائيات التطبيع وترتيب الفئات والنطاقات من مكان واحد، والتحقق من امتداد الملف وعدد النطاقات (13) والأبعاد (64×64) والقيم العددية الصالحة، مع توليد معاينة RGB (من النطاقات B4/B3/B2) وحساب متوسط NDVI.
-- أُنشئت واجهة FastAPI في `src/landcover/api/app.py` وواجهة ويب تفاعلية مدمجة في `src/landcover/api/ui.py` مع نقطة التشغيل `scripts/run_api.py` (تشمل `/`, `/health`, `/metadata`, `/predict`, `/predict/sample/{name}`, `/docs`).
-- أُنشئ سكربت `scripts/generate_samples.py` لتوليد عينات GeoTIFF متعددة النطاقات (13 قناة) في `data/samples/` بالاعتماد على متوسطات النطاقات الطيفية الحقيقية من EuroSAT-MS.
-- أُضيفت اختبارات آلية في `tests/test_inference.py` و`tests/test_api.py` للتحقق من قبول الصور السليمة ورفض المدخلات غير الصالحة وتطابق نتائج API مع الاستدعاء المباشر للـ inference.
+- أُنشئ خط التنبؤ الموحد في `src/landcover/inference/predictor.py` لتحميل الـ checkpoint وإحصائيات التطبيع وترتيب الفئات والنطاقات من مكان واحد، والتحقق من امتداد الملف وعدد النطاقات (13) والأبعاد (64×64) والقيم العددية الصالحة، مع توليد معاينات متعددة النطاقات (RGB وFalse-Color NIR وSWIR وخريطة NDVI) وحساب متوسط NDVI وNDWI والملف الطيفي لـ 13 نطاقًا.
+- أُضيفت وحدة استرجاع صور Sentinel-2 الحية عبر STAC في `src/landcover/satellite/stac_fetcher.py` (AWS Earth Search مع التحويل التلقائي لـ Microsoft Planetary Computer) ومعايرة BOA→TOA لدعم تصنيف أي إحداثيات على الخريطة أو مسح شبكات متعددة (2×2 و3×3 و4×4) وتصدير عينات GeoTIFF متوافقة مع EuroSAT.
+- طُوّرت واجهة FastAPI في `src/landcover/api/app.py` (الإصدار 2.5) وواجهة الويب التفاعلية في `src/landcover/api/ui.py` مع الأصول المحلية (`src/landcover/api/static/cobe.esm.js`) ونقطة التشغيل `scripts/run_api.py` (تشمل `/`, `/health`, `/metadata`, `/predict`, `/predict/sample/{name}`, `/satellite/presets`, `/predict/map`, `/predict/map/grid`, `/satellite/download-patch`, `/docs`) بوضعين داكن وفاتح وثلاث مساحات عمل (صفحة رئيسية بكرة أرضية ثلاثية الأبعاد، GeoTIFF Studio، وخريطة Sentinel-2 الحية).
+- جُهّزت عينات GeoTIFF حقيقية (13 قناة) من بيانات اختبار EuroSAT-MS في `data/samples/` (مع الاحتفاظ بسكربت `scripts/generate_samples.py`)، وضُمّن الـ checkpoint المُتحقق منه (`models/phase4/baseline_no_augmentation_best.pt`) لتسهيل التشغيل المحلي المباشر.
+- أُضيفت 17 اختبارًا آليًا في `tests/test_inference.py` و`tests/test_api.py` و`tests/test_satellite_map.py` للتحقق من قبول الصور السليمة ورفض المدخلات غير الصالحة وتطابق نتائج API مع الاستدعاء المباشر للـ inference وفيزياء معايرة BOA→TOA ونقاط الخريطة الحية وحماية المسارات والأصول المحلية.
 - الحالة: اكتملت المرحلة السادسة.
 
 ---

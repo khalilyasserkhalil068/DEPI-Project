@@ -12,7 +12,7 @@ All planned phases (Phases 0–7) are implemented:
 - **Final Held-Out Test Evaluation (Phase 5):** Evaluated once on the 4,050 held-out test images (`reports/phase5_final_evaluation.md`):
   - **Accuracy:** `97.53%` (3,950 / 4,050 correct; 100 errors)
   - **Macro-F1:** `0.9741` | **Weighted-F1:** `0.9753`
-- **Inference Pipeline & Web Demo (Phase 6):** Unified inference loader (`src/landcover/inference/`), FastAPI REST API + clean light-mode landing-page web UI (`src/landcover/api/`) focused on uploading 13-band GeoTIFF patches for instant classification with RGB preview and confidence scores, synthetic 13-band GeoTIFF samples (`data/samples/`), and automated pytest suite (`tests/`).
+- **Inference Pipeline & Web Demo (Phase 6):** Unified inference loader (`src/landcover/inference/`), live Sentinel-2 STAC COG fetcher with BOA→TOA calibration (`src/landcover/satellite/`), FastAPI REST API + Orbital Dark/Light Geospatial Studio web UI (`src/landcover/api/`, with 3D WebGL Earth globe, GeoTIFF Studio, and Live Satellite Map for single-patch and 2×2/3×3/4×4 area grid scans), real EuroSAT-MS 13-band GeoTIFF samples (`data/samples/`), and automated pytest suite (`tests/`).
 - **Final Integration & Deliverables (Phase 7):** Final project report (`reports/final_project_report.md`) and presentation deck (`reports/DEPI_LandCover_Presentation.pptx`).
 
 ## Project layout
@@ -30,8 +30,9 @@ src/landcover/
   config.py             Shared project paths
   data/                 Loading, validation, and preprocessing
   models/               BaselineCNN, ResidualCNN, training, and Phase 4 experiments
-  inference/            Unified checkpoint loader, GeoTIFF validation, RGB preview & prediction
-  api/                  FastAPI service and embedded interactive web UI
+  inference/            Unified checkpoint loader, GeoTIFF validation, RGB/NIR/SWIR/NDVI previews & prediction
+  satellite/            Live Sentinel-2 L2A STAC COG fetcher, BOA->TOA calibration, area grid scan & GeoTIFF export
+  api/                  FastAPI service, embedded Orbital Geospatial Studio UI & local static assets (`static/cobe.esm.js`)
 models/                 Saved model checkpoints (excluded from Git)
 reports/                EDA, Phase 5 evaluation, final report, presentation, figures & tables
 tests/                  Automated pytest suite (inference & FastAPI integration)
@@ -59,15 +60,22 @@ python scripts/run_api.py
 
 Then open:
 
-- **Web Demo UI:** `http://127.0.0.1:8000/`
+- **Web Demo UI (Landing Page, GeoTIFF Studio & Live Satellite Map):** `http://127.0.0.1:8000/`
 - **Interactive API Docs (Swagger):** `http://127.0.0.1:8000/docs`
-- **Health & Metadata:** `http://127.0.0.1:8000/health` and `http://127.0.0.1:8000/metadata`
+- **Health, Metadata & Presets:** `http://127.0.0.1:8000/health`, `http://127.0.0.1:8000/metadata`, and `http://127.0.0.1:8000/satellite/presets`
+- **Live Satellite Endpoints:** `POST /predict/map`, `POST /predict/map/grid`, and `GET /satellite/download-patch`
 
-### 3. Example `curl` request
+### Example API requests
 
 ```bash
+# Classify a local 13-band GeoTIFF patch
 curl -X POST "http://127.0.0.1:8000/predict?include_preview=false" \
   -F "file=@data/samples/sample_forest.tif"
+
+# Classify a live 640m x 640m Sentinel-2 patch by coordinates
+curl -X POST "http://127.0.0.1:8000/predict/map" \
+  -H "Content-Type: application/json" \
+  -d '{"lat": 48.9584, "lon": 0.8936, "include_preview": false}'
 ```
 
 ## Run Automated Tests
@@ -76,7 +84,7 @@ curl -X POST "http://127.0.0.1:8000/predict?include_preview=false" \
 pytest -v
 ```
 
-This verifies GeoTIFF validation (unsupported extension, wrong band count, wrong dimensions, NaN/Inf values), missing-checkpoint handling, RGB preview rendering, and exact parity between direct `LandCoverPredictor` calls and `POST /predict`.
+This runs 17 unit and API integration tests covering GeoTIFF validation (unsupported extension, wrong band count, wrong dimensions, NaN/Inf values), missing-checkpoint handling, multi-band preview rendering, exact parity between direct `LandCoverPredictor` calls and `POST /predict`, BOA→TOA satellite calibration physics, mocked live map & grid scan endpoints (`/predict/map`, `/predict/map/grid`, `/satellite/download-patch`), and offline asset/figure allowlist guards.
 
 ## Reproducing Data, Training & Evaluation
 

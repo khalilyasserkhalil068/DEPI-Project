@@ -20,7 +20,7 @@ Following a disciplined 7-phase engineering workflow—including strict train/va
 | **Macro Precision / Recall** | **0.9745 / 0.9739** | — |
 | **Total Errors** | **100** | 93 |
 
-The model is served through a validated **FastAPI** service and embedded web interface (`src/landcover/api/`) that accepts 13-band GeoTIFF uploads, validates band count/shape/finiteness, computes an RGB composite preview (`B4/B3/B2`) and mean NDVI (`B8/B4`), and returns full class confidence scores.
+The model is served through a validated **FastAPI** service and embedded **Orbital Geospatial Studio** web application (`src/landcover/api/`, `src/landcover/satellite/`) that supports both local 13-band GeoTIFF uploads (with band/shape/finiteness validation, RGB/NIR/SWIR/NDVI composites, spectral profiles, and confidence scores) and live worldwide Sentinel-2 L2A STAC map inspection (single 640m×640m patches, 2×2/3×3/4×4 area grid scans, and 13-band GeoTIFF export).
 
 ---
 
@@ -104,11 +104,16 @@ The selected checkpoint (`models/phase4/baseline_no_augmentation_best.pt`, SHA-2
   - Single-source loading of model weights, band order, class order, and train-only normalization statistics.
   - Strict input validation rejecting non-TIFF extensions, unreadable files, non-13 band counts, non-64×64 dimensions, and NaN/Inf pixels with clear `InputValidationError` messages.
   - Generates 4 multispectral PNG visualizations (`RGB B4/B3/B2`, `False-Color NIR B8/B4/B3`, `SWIR B12/B8A/B4`, and an `NDVI` scientific heatmap), computes mean `NDVI` and `NDWI`, and extracts the full 13-band spectral reflectance profile (`B1`–`B12`).
-- **FastAPI Backend & Light-Mode Landing-Page Web UI (`src/landcover/api/app.py`, `ui.py`):**
-  - `GET /`: Clean, distraction-free light-mode landing page centered on uploading a 13-band GeoTIFF patch (or picking a built-in sample) and viewing the RGB preview, predicted land-cover class, confidence badge, and ranked class probabilities.
-  - `POST /predict` & `POST /predict/sample/{sample_name}`: JSON prediction endpoints with Swagger UI at `/docs` (returning class probabilities, RGB/NIR/SWIR/NDVI previews, NDVI/NDWI means, and 13-band spectral profile).
-  - `GET /health` & `GET /metadata`: Model readiness, benchmarks, and reference spectral signatures.
-- **Automated Verification (`tests/`):** 11/11 pytest checks covering unit validation, multi-band rendering, path-traversal guards, missing-checkpoint `503` handling, offline asset serving, and exact numerical parity between direct `LandCoverPredictor` inference and `POST /predict`.
+- **Live Sentinel-2 Satellite STAC Module (`src/landcover/satellite/stac_fetcher.py`):**
+  - Streams 13-band Sentinel-2 L2A Cloud-Optimized GeoTIFFs (COGs) for any coordinate worldwide via AWS Earth Search STAC with automatic failover to Microsoft Planetary Computer (no API key required).
+  - Maps Sentinel-2 L2A bands into EuroSAT-MS physical channel order and applies radiative-transfer BOA (L2A) → TOA (L1C) calibration for accurate classification on live imagery.
+  - Supports single 64×64 (640m×640m) patch retrieval, contiguous 2×2 / 3×3 / 4×4 area grid scans with class area breakdown, curated European & Egyptian quick-jump presets (including domain-shift checks), and EuroSAT-compatible 13-band `uint16` GeoTIFF export.
+- **FastAPI Backend & Orbital Geospatial Studio Web UI (`src/landcover/api/app.py`, `ui.py`, `static/cobe.esm.js`):**
+  - `GET /`: Zero-reload Dark/Light web application combining three workspaces: (1) Flagship Orbital Landing Page with a locally served 3D WebGL Earth globe (`cobe v2`), live 3-sample demo, interactive 13-band spectrum inspector, and Phase 4/5 benchmarks + zoomable Confusion Matrix; (2) GeoTIFF Studio for drag-and-drop 13-band `.tif` classification; and (3) Interactive Leaflet Live Satellite Map for click-to-classify single patches and multi-patch grid scans.
+  - `POST /predict` & `POST /predict/sample/{sample_name}`: Validated GeoTIFF classification endpoints with Swagger UI at `/docs` (returning class probabilities, RGB/NIR/SWIR/NDVI previews, NDVI/NDWI means, and 13-band spectral profile).
+  - `GET /satellite/presets`, `POST /predict/map`, `POST /predict/map/grid`, & `GET /satellite/download-patch`: Live Sentinel-2 inspection, area grid mapping, and GeoTIFF export endpoints.
+  - `GET /health`, `GET /metadata`, `GET /assets/cobe.esm.js`, & `GET /assets/figures/{filename}`: Thread-safe model readiness, benchmarks, reference spectral signatures, and allowlisted offline static/report assets.
+- **Automated Verification (`tests/`):** 17 pytest checks (`test_inference.py`, `test_api.py`, `test_satellite_map.py`) covering unit validation, multi-band rendering, path-traversal and figure-allowlist guards, missing-checkpoint `503` handling, offline asset serving, BOA→TOA calibration physics, mocked live map/grid/GeoTIFF endpoints, and exact numerical parity between direct `LandCoverPredictor` inference and `POST /predict`.
 
 ---
 
